@@ -1,0 +1,12 @@
+string requester        # 谁在取（小车名，方便调试）
+
+
+---
+
+
+bool has_order          # 有没有单
+string order_id
+float64 x
+float64 y
+string item_name
+int32 remaining         # 取走后队列还剩几

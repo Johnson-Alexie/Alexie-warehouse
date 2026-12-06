@@ -1,0 +1,12 @@
+string order_id          # 订单号
+float64 x                # 目的地 x
+float64 y                # 目的地 y
+string item_name         # 物品名（可选，展示用）
+
+
+---
+
+
+
+bool accepted            # 是否接单
+string message           # 反馈信息（如"已加入队列，当前排队 N 单"）
