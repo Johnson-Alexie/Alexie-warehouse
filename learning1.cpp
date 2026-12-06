@@ -538,6 +538,497 @@ int main()
 }
 */
 
+/*                                                //this指针(指向被调用的成员函数所属的对象)
+//解决名称冲突//返回对象本身
+class person
+{
+public:
+
+    person(int age)
+    {
+        this->age = age;
+    }
+int age;
+    person& add(const person &p)
+    {
+        age += p.age;
+
+        return *this;
+    }
+};
+
+int main()
+{
+    person p1(10);
+    person p2(15);
+    p2.add(p1.age).add(p1.age).add(p1.age);
+    cout << p2.age << endl;
+}
+*/
+
+/*                                                //空指针访问成员函数(有this指针会出错)
+class person
+{
+public:
+
+void show1()
+{
+    cout << "show1" << endl;
+}
+
+void show2()
+{
+    if(this == NULL)
+    {return ;}
+    cout <<"show2" << this->age << endl;
+}
+int age;
+};
+
+
+int main()
+{
+
+    person *p = NULL;
+    p->show1();
+    p->show2();         //出错 this == NULL
+}
+*/
+
+/*                                              //常函数
+class person
+{
+public:
+
+void show() const
+{
+    m_b = 100;
+}
+int m_a = 10;
+mutable int m_b;        //加 mutable 可在常函数中修改
+};
+
+int main()
+{
+    const person p{};
+    p.show();
+}
+*/
+
+/*                                            //友元(访问私密内容)
+class Building;
+class guy
+{
+public:
+
+    void visit();
+    guy();
+    Building * building;
+};
+
+class Building
+{
+    //friend void guy(Building *building);    //全局函数作友元
+    //friend class guy;                       //类作友元
+    friend void guy::visit();                 //成员函数作友元
+public:
+
+    Building(); 
+    string m_livingroom;
+
+private:
+
+    string m_bedroom;
+};
+
+
+Building::Building()        //类外写构造函数
+{
+     m_livingroom = "客厅";
+     m_bedroom = "卧室";
+}
+
+guy::guy()                  //要放在定义完成的 Building 类后面，否则识别不到building
+{
+    building = new Building;
+}
+
+void guy::visit()
+{
+    cout << "guy类访问" << building->m_livingroom << endl;
+    cout << "guy类访问" << building->m_bedroom << endl;
+}
+
+
+int main ()
+{
+    guy g1;
+    // guy(&b1);
+    g1.visit();
+    
+}
+*/
+
+/*                                        // + 运算符重载(对自定义的数据类型进行计算)
+class person
+{
+    public:
+
+    int m_a ;
+    int m_b ;
+
+    // person operator+(person &p)     //成员函数重载+运算符
+    // {
+    //     person temp;
+    //     temp.m_a = m_a + p.m_a;
+    //     temp.m_b = m_b + p.m_b;
+    //     return temp;
+    // }
+};
+
+person operator+(person &p1,person& p2)     //全局函数重载+运算符
+    {
+        person temp;
+        temp.m_a = p1.m_a + p2.m_a;
+        temp.m_b = p1.m_b + p2.m_b;
+        return temp;
+    }
+
+
+int main()
+{
+    person p1;
+    p1.m_a = 10;
+    p1.m_b = 20;
+    person p2;
+    p2.m_a = 30;
+    p2.m_b = 40;
+    //person p3 = p1 + p2;
+//成员函数重载运算符本质
+    //person p3 = p1.operator+(p2);
+
+//成员函数重载运算符本质
+    person p3 = operator+(p1,p2);
+
+cout << p3.m_a << p3.m_b << endl;
+}
+//也可以person + int
+*/ 
+
+
+/*
+class person                                    // << 运算符重载(实现输出自定义数据类型的全部内容)
+{
+    public:
+
+    int m_a ;
+    int m_b ;
+
+};
+
+ostream& operator<<( ostream &cout,person& p)     //全局函数重载<<运算符
+    {
+        cout << "m_a =" << p.m_a << " " << "m_a =" << p.m_b ;
+        return cout;    //链式
+    }                               //本质 operator<< (cout , p) 简化 cout << p
+
+
+int main()
+{
+    person p1;
+    p1.m_a = 10;
+    p1.m_b = 20;
+    person p2;
+    p2.m_a = 30;
+    p2.m_b = 40;
+    cout << p1 << "hello" << endl;
+}
+*/
+
+/*                                          // ++ 递增运算符重载(对自定义数据类型进行递增计算)
+class MyInteger
+{
+    friend ostream& operator<<( ostream &cout,MyInteger p);
+public:
+    MyInteger()
+    {
+        m_num = 0;
+    }
+
+//前置++效果
+MyInteger& operator++()     //返回引用为了对同一个数据操作
+{
+    m_num++;       //++m_num都可以
+    return *this;
+}
+
+//后置++效果      //先记录结果，再递增，再返回记录的结果
+MyInteger operator++(int)     //int 为占位参数
+{
+    MyInteger temp = *this;
+    m_num++;
+    return temp;    //局部变量，用值返回
+}
+    private:
+    int m_num ;
+};
+
+ostream& operator<<( ostream &cout,MyInteger p) //因为后置++返回的是值，所以传入的 MyInteger 也要是值的类型
+    {
+        cout << p.m_num ;
+        return cout;    //链式
+    }
+
+
+int main()
+{
+MyInteger myint;
+cout << ++myint << endl;
+cout << myint << endl;
+}
+*/
+
+/*                                          // = 赋值运算符重载
+//C艹编译器至少给一个类添加4个函数，其4：赋值运算符 operator= 对属性进行值拷贝(会出现浅拷贝的问题)
+ class person
+ {
+public:
+    person(int age)
+    {
+        m_age = new int(age);
+    }
+    int * m_age;
+
+    ~person()
+    {
+        if(m_age != NULL)
+        {
+            delete m_age;
+            m_age = NULL;
+        }
+    }
+
+    person& operator=( person& p)
+    {
+        if(m_age != NULL)           //先判断是否有属性在堆区，有先释放，再深拷贝。还没有进行拷贝操作，所以没有重复删除的问题
+        {
+            delete m_age;
+            m_age = NULL;
+        }
+        m_age = new int(*p.m_age);
+        return *this;
+    }
+
+ };
+
+void test01()
+{
+    person p1(18);
+    person p2(20);
+    person p3(20);
+    p3 = p2 = p1;
+    cout << *p1.m_age << endl;
+    cout << *p2.m_age << endl;
+    cout << *p3.m_age << endl;
+}
+
+int main()
+{
+    test01();
+}
+*/
+
+/*                                          //函数调用重载
+class Myclass
+{
+public:
+
+// void operator()(string name)
+// {
+//     cout << name << endl;
+// }
+
+int operator()(int num1,int num2)       //重载形式不定
+{
+    return num1 + num2;
+}
+};
+
+int main()
+{
+    Myclass myclass;
+    // myclass("重载");
+    int ret = myclass(100,200);     //类似函数调用，称为仿函数
+    cout << ret << endl;
+    cout << Myclass()(100,100) << endl;     //匿名函数对象
+}
+*/
+
+/*                                        //继承方式
+class A
+{
+public:
+    int m_a;
+protected:
+    int m_b;
+private:
+    int m_c;
+
+};
+
+
+class b : public A          //公共继承 (各权限不变)
+{
+public:
+    void test01()
+    {
+        m_a = 10;
+        m_b = 10;
+        m_c = 100;      //私有权限继承下来访问不了
+    }
+    int m_a = 11;
+};
+
+class c : protected A       //保护继承 (公共转为保护)
+{
+public:
+    void test01()
+    {
+        m_a = 10;
+        m_b = 10;
+        m_c = 100;
+    }
+
+};
+
+class d : private A         //私有继承 (全部权限转为私有权限)
+{
+public:
+    void test01()
+    {
+        m_a = 10;
+        m_b = 10;
+        m_c = 100;
+    }
+
+};
+
+int main()
+{
+    b b1;
+    c c1;
+    d d1;
+    b1.m_a = 10;
+    b1.m_b = 10;
+
+    c1.m_a = 10; //报错(保护权限类外访问不到)
+    c1.m_b = 10;
+
+    d1.m_a = 10;
+    d1.m_b = 10;
+}
+*/
+
+/*                                        //继承中构造和析构顺序
+class base
+{
+public:    
+base()
+{
+    cout << "base构造函数" << endl;
+}
+
+~base()
+{
+    cout << "base析构函数" << endl;
+}
+};
+
+class son : public base
+{
+public:    
+son()
+{
+    cout << "son构造函数" << endl;
+}
+
+~son()
+{
+    cout << "son析构函数" << endl;
+}
+};
+
+int main()
+{
+    //base b;
+    son s;                                  //先调用父类构造函数，再调用子类构造函数
+}
+*/
+
+
+/*                                        //继承中同名成员处理
+class base
+{
+public:
+base()
+{
+    m_a = 100;
+}
+int m_a;
+
+void func()
+{
+    cout << "base func()调用" << endl;
+}
+
+void func(int a)
+{
+    cout << "base(int a) func()调用" << endl;
+}
+
+};
+
+class son : public base
+{
+public:
+son()
+{
+    m_a = 200;
+}
+int m_a;
+
+void func()
+{
+    cout << "son func()调用" << endl;
+}
+};
+
+//同名成员属性
+void test01()
+{
+    son s1;
+    cout << s1.m_a << endl;      //子类
+    //如果通过子类对象 访问到父类中的同名成员，需要加作用域
+    cout << s1.base::m_a << endl;    //父类
+}
+
+//同名成员函数
+void test02()
+{
+    son s2;
+    s2.func();
+    s2.base::func();
+    s2.base::func(10);
+}
+
+int main()                   //同名时，子类会隐藏父类中同名成员函数，加作用域
+{
+    test01();
+    test02();
+}
+*/
+
+
 
 
 
