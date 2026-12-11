@@ -95,50 +95,52 @@ while (true)
     //imshow("imgs5",imgs5);
     //imshow("mask5",mask5);
 
-    vector<vector<Point>> contours1;
-    findContours(mask1, contours1, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+    Mat dist;
+    distanceTransform(mask1,dist,DIST_L2, 5);
+    normalize(dist,dist,0,1.0,NORM_MINMAX);
 
-    Mat result  = imgs1.clone();   
+    Mat peaks8u;
+    threshold(dist,peaks8u,0.7,255,THRESH_BINARY);
+    peaks8u.convertTo(peaks8u, CV_8U);
+    //imshow("peaks8u",peaks8u);
 
-    for(int i = 0;i < contours1.size();i++)
+    Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));
+    dilate(peaks8u, peaks8u, kernel2,Point(-1,-1),1);
+    //imshow("peaks8u",peaks8u);
+
+    //Mat markers;
+    //int n = connectedComponents(peaks8u, markers);
+    //cout << n-1 << endl;
+
+
+    vector<vector<Point>> contours;
+    findContours(peaks8u, contours, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+
+    Mat result  = imgs1.clone();
+
+    int areaMin = 10, areaMax = 2500;
+    int count = 0;
+
+    for(int i = 0;i < contours.size();i++)
     {
-        double area = contourArea(contours1[i]);
-        if (area < 200) 
-        {
-                continue;
-        }
+        double area = contourArea(contours[i]);
+        if (area < areaMin || area > areaMax) continue;
 
-        Rect r = boundingRect(contours1[i]);
+        Rect r = boundingRect(contours[i]);
 
         rectangle(result, r, Scalar(0, 255, 0),2);
+
+        count++;
+
     }
-imshow("result", result);
-
-    vector<vector<Point>> contours2;
-    findContours(mask2, contours2, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
-
-    Mat result2  = imgs2.clone();   
-
-    for(int i = 0;i < contours2.size();i++)
-    {
-        double area = contourArea(contours2[i]);
-        if (area < 200) 
-        {
-                continue;
-        }
-        else if(area > 500)
-        {
-                continue;
-        } 
-        Rect r = boundingRect(contours2[i]);
-
-        rectangle(result2, r, Scalar(0, 255, 0),2);
-    }
-imshow("result2", result2);
+    
+    char text[64];
+    snprintf(text, sizeof(text), "Count: %d", count);
+    putText(result, text, Point(20, 40),
+        FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2);
 
 
-
-
+    imshow("result",result);
 
     waitKey(1);
 }
