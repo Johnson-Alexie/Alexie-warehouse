@@ -106,66 +106,41 @@ while (true)
 
     Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));
     dilate(peaks8u, peaks8u, kernel2,Point(-1,-1),1);
-    imshow("peaks8u",peaks8u);
+    //imshow("peaks8u",peaks8u);
 
-    Mat markers;
-    int n = connectedComponents(peaks8u, markers);
-    //cout << n-1 << endl;
-    Mat maskColor;
-    cvtColor(mask1, maskColor, COLOR_GRAY2BGR);
-    watershed(maskColor, markers);
+    // Mat markers;
+    // int n = connectedComponents(peaks8u, markers);
 
-    int n_seeds = n - 1;
+    // Mat bgMask;                                 //把背景像素值改成-1
+    // bitwise_not(mask1, bgMask);
+    // markers.setTo(-1, bgMask);
+
+    // Mat maskColor;
+    // cvtColor(mask1, maskColor, COLOR_GRAY2BGR);
+    // watershed(maskColor, markers);
+
+    vector<vector<Point>> contours;
+    findContours(peaks8u, contours, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+
     Mat result  = imgs1.clone();
+
+    int areaMin = 10, areaMax = 2500;
     int count = 0;
 
-
-    for (int i = 1; i <= n_seeds; i++) 
+    for(int i = 0;i < contours.size();i++)
     {
-        Mat single = (markers == i);
-        std::vector<std::vector<Point>> cs;
-        findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
-        
-        if (cs.empty()) continue;
-        
-        Rect r = boundingRect(cs[0]);
+        double area = contourArea(contours[i]);
+        if (area < areaMin || area > areaMax) continue;
 
-        
-        rectangle(result, r, Scalar(0,255,0), 2);
+        Rect r = boundingRect(contours[i]);
+
+        rectangle(result, r, Scalar(0, 255, 0),2);
+
         count++;
+
     }
 
-
-
-
-
-
-
-
-
-
-    // vector<vector<Point>> contours;
-    // findContours(peaks8u, contours, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
-
-    // Mat result  = imgs1.clone();
-
-    // int areaMin = 10, areaMax = 2500;
-    // int count = 0;
-
-    // for(int i = 0;i < contours.size();i++)
-    // {
-    //     double area = contourArea(contours[i]);
-    //     if (area < areaMin || area > areaMax) continue;
-
-    //     Rect r = boundingRect(contours[i]);
-
-    //     rectangle(result, r, Scalar(0, 255, 0),2);
-
-    //     count++;
-
-    // }
-
-    char text[64];
+    char text[32];
     snprintf(text, sizeof(text), "Count: %d", count);
     putText(result, text, Point(20, 40),
         FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2);
