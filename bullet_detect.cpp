@@ -19,6 +19,8 @@ int main()
     Mat mask1 , mask2, mask3, mask4, mask5;
     Mat imgBlur1, imgBlur2, imgBlur3, imgBlur4, imgBlur5;
 
+
+
     int hmin = 19, smin = 49, vmin = 40;
     int hmax = 180, smax = 255, vmax = 255;
 
@@ -84,19 +86,55 @@ while (true)
     imshow("imgs2",imgs2);
     imshow("mask2",mask2);
 
-    imshow("imgs3",imgs3);
-    imshow("mask3",mask3);
+    //imshow("imgs3",imgs3);
+    //imshow("mask3",mask3);
 
-    imshow("imgs4",imgs4);
-    imshow("mask4",mask4);
+    //imshow("imgs4",imgs4);
+    //imshow("mask4",mask4);
 
-    imshow("imgs5",imgs5);
-    imshow("mask5",mask5);
+    //imshow("imgs5",imgs5);
+    //imshow("mask5",mask5);
 
+    vector<vector<Point>> contours1;
+    findContours(mask1, contours1, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
 
+    Mat result  = imgs1.clone();   
 
+    for(int i = 0;i < contours1.size();i++)
+    {
+        double area = contourArea(contours1[i]);
+        if (area < 200) 
+        {
+                continue;
+        }
 
+        Rect r = boundingRect(contours1[i]);
 
+        rectangle(result, r, Scalar(0, 255, 0),2);
+    }
+imshow("result", result);
+
+    vector<vector<Point>> contours2;
+    findContours(mask2, contours2, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+
+    Mat result2  = imgs2.clone();   
+
+    for(int i = 0;i < contours2.size();i++)
+    {
+        double area = contourArea(contours2[i]);
+        if (area < 200) 
+        {
+                continue;
+        }
+        else if(area > 500)
+        {
+                continue;
+        } 
+        Rect r = boundingRect(contours2[i]);
+
+        rectangle(result2, r, Scalar(0, 255, 0),2);
+    }
+imshow("result2", result2);
 
 
 
