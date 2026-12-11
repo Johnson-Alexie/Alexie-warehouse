@@ -17,6 +17,7 @@ int main()
     Mat imgHSV1 , imgHSV2, imgHSV3, imgHSV4, imgHSV5;
     Mat imgs1 , imgs2, imgs3, imgs4 ,imgs5;
     Mat mask1 , mask2, mask3, mask4, mask5;
+    Mat imgBlur1, imgBlur2, imgBlur3, imgBlur4, imgBlur5;
 
     int hmin = 0, smin = 20, vmin = 20;
     int hmax = 180, smax = 255, vmax = 255;
@@ -26,16 +27,21 @@ int main()
     resize(img3,imgs3,Size(0,0),0.125,0.125);
     resize(img4,imgs4,Size(0,0),0.125,0.125);
     resize(img5,imgs5,Size(0,0),0.125,0.125);
+
+    GaussianBlur(imgs1,imgBlur1,Size(5,5),3,0);
+    GaussianBlur(imgs2,imgBlur2,Size(5,5),3,0);
+    GaussianBlur(imgs3,imgBlur3,Size(5,5),3,0);
+    GaussianBlur(imgs4,imgBlur4,Size(5,5),3,0);
+    GaussianBlur(imgs5,imgBlur5,Size(5,5),3,0);
     
 
-    cvtColor(imgs1,imgHSV1,COLOR_BGR2HSV);
-    cvtColor(imgs2,imgHSV2,COLOR_BGR2HSV);
-    cvtColor(imgs3,imgHSV3,COLOR_BGR2HSV);
-    cvtColor(imgs4,imgHSV4,COLOR_BGR2HSV);
-    cvtColor(imgs5,imgHSV5,COLOR_BGR2HSV);
+    cvtColor(imgBlur1,imgHSV1,COLOR_BGR2HSV);
+    cvtColor(imgBlur2,imgHSV2,COLOR_BGR2HSV);
+    cvtColor(imgBlur3,imgHSV3,COLOR_BGR2HSV);
+    cvtColor(imgBlur4,imgHSV4,COLOR_BGR2HSV);
+    cvtColor(imgBlur5,imgHSV5,COLOR_BGR2HSV);
 
     namedWindow("Trackbars",WINDOW_AUTOSIZE);
-    // resizeWindow("Trackbars", 640, 200);
     createTrackbar("Hue Min", "Trackbars", &hmin, 180);
     createTrackbar("Hue Max", "Trackbars", &hmax, 180);
     createTrackbar("Sat Min", "Trackbars", &smin, 255);
