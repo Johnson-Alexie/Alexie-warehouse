@@ -19,7 +19,7 @@ int main()
     Mat mask1 , mask2, mask3, mask4, mask5;
     Mat imgBlur1, imgBlur2, imgBlur3, imgBlur4, imgBlur5;
 
-    int hmin = 0, smin = 20, vmin = 20;
+    int hmin = 19, smin = 49, vmin = 40;
     int hmax = 180, smax = 255, vmax = 255;
 
     resize(img1,imgs1,Size(0,0),0.125,0.125);
@@ -61,19 +61,20 @@ while (true)
 
     Mat kernel = getStructuringElement(MORPH_ELLIPSE, Size(1,1));
 
-    morphologyEx(mask1, mask1, MORPH_OPEN, kernel);
+    erode(mask1,mask1,kernel,Point(-1,-1),5);
+    morphologyEx(mask1, mask1, MORPH_OPEN, kernel,Point(-1,-1),2);
     morphologyEx(mask1, mask1, MORPH_CLOSE, kernel);
 
-    morphologyEx(mask2, mask2, MORPH_OPEN, kernel);
+    morphologyEx(mask2, mask2, MORPH_OPEN, kernel,Point(-1,-1),2);
     morphologyEx(mask2, mask2, MORPH_CLOSE, kernel);
 
-    morphologyEx(mask3, mask3, MORPH_OPEN, kernel);
+    morphologyEx(mask3, mask3, MORPH_OPEN, kernel,Point(-1,-1),4);
     morphologyEx(mask3, mask3, MORPH_CLOSE, kernel);
 
-    morphologyEx(mask4, mask4, MORPH_OPEN, kernel);
+    morphologyEx(mask4, mask4, MORPH_OPEN, kernel,Point(-1,-1),4);
     morphologyEx(mask4, mask4, MORPH_CLOSE, kernel);
 
-    morphologyEx(mask5, mask5, MORPH_OPEN, kernel);
+    morphologyEx(mask5, mask5, MORPH_OPEN, kernel,Point(-1,-1),4);
     morphologyEx(mask5, mask5, MORPH_CLOSE, kernel);
 
 
