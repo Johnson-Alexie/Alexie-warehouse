@@ -95,38 +95,40 @@ while (true)
     //imshow("imgs5",imgs5);
     //imshow("mask5",mask5);
 
-    Mat dist;
-    distanceTransform(mask1,dist,DIST_L2, 5);
-    normalize(dist,dist,0,1.0,NORM_MINMAX);
 
-    Mat peaks8u;
-    threshold(dist,peaks8u,0.6,255,THRESH_BINARY);
-    peaks8u.convertTo(peaks8u, CV_8U);
-    //imshow("peaks8u",peaks8u);
+//----------------------------------------------------------------------------
+    Mat dist1;
+    distanceTransform(mask1,dist1,DIST_L2, 5);
+    normalize(dist1,dist1,0,1.0,NORM_MINMAX);
+
+    Mat peaks8u1;
+    threshold(dist1,peaks8u1,0.6,255,THRESH_BINARY);
+    peaks8u1.convertTo(peaks8u1, CV_8U);
+
 
     Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));
-    dilate(peaks8u, peaks8u, kernel2,Point(-1,-1),1);
-    imshow("peaks8u",peaks8u);
+    dilate(peaks8u1, peaks8u1, kernel2,Point(-1,-1),1);
+    imshow("peaks8u1",peaks8u1);
 
-    Mat markers;
-    int n = connectedComponents(peaks8u, markers);
+    Mat markers1;
+    int n = connectedComponents(peaks8u1, markers1);
 
-    vector<vector<Point>> contours;
+
 
     Mat result  = imgs1.clone();
 
-    int areaMin = 10, areaMax = 2500;
+    int areaMin1 = 10, areaMax1 = 1000;
     int count = 0;
     int n_seeds = n-1;
 
     for(int i = 0;i <= n_seeds;i++)
     {
-        Mat single = (markers == i);
+        Mat single = (markers1 == i);
         vector<vector<Point>> cs;
         findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
         
         double area = contourArea(cs[0]);
-        if (area < areaMin || area > areaMax) continue;
+        if (area < areaMin1 || area > areaMax1) continue;
 
         Point2f ctr;
         float rad;
@@ -147,6 +149,64 @@ while (true)
 
 
     imshow("result",result);
+
+//----------------------------------------------------------------------------
+
+    Mat dist2;
+    distanceTransform(mask2,dist2,DIST_L2, 5);
+    normalize(dist2,dist2,0,1.0,NORM_MINMAX);
+
+    Mat peaks8u2;
+    threshold(dist2,peaks8u2,0.4,255,THRESH_BINARY);
+    peaks8u2.convertTo(peaks8u2, CV_8U);
+
+
+    dilate(peaks8u2, peaks8u2, kernel2,Point(-1,-1),1);
+    imshow("peaks8u2",peaks8u2);
+
+    Mat markers2;
+    int n2 = connectedComponents(peaks8u2, markers2);
+
+    
+
+    Mat result2  = imgs2.clone();
+
+    int areaMin2 = 10, areaMax2 = 40;
+    int count2 = 0;
+    int n_seeds2 = n2-1;
+
+    for(int i = 0;i <= n_seeds2;i++)
+    {
+        Mat single = (markers2 == i);
+        vector<vector<Point>> cs;
+        findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+        
+        double area = contourArea(cs[0]);
+        if (area < areaMin2 || area > areaMax2) continue;
+
+        Point2f ctr;
+        float rad;
+
+        minEnclosingCircle(cs[0], ctr ,rad);
+
+        rectangle(result2, Rect(ctr.x - rad*1.8f , ctr.y - rad*1.8f , rad*3.6f , rad*3.6f),
+             Scalar(0, 255, 0),2);
+
+        count2++;
+
+    }
+
+    char text2[32];
+    snprintf(text2, sizeof(text2), "Count: %d", count2);
+    putText(result2, text2, Point(20, 40),
+        FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2);
+
+
+    imshow("result2",result2);
+
+//----------------------------------------------------------------------------
+
+
 
     waitKey(1);
 }
