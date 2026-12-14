@@ -57,10 +57,13 @@ while (true)
     Scalar p3low(29,60,40);
     Scalar p3upp(180,255,255);
 
+    Scalar p4low(29,40,45);
+    Scalar p4upp(160,254,200);
+
     inRange(imgHSV1,lower,upper,mask1);
     inRange(imgHSV2,lower,upper,mask2);
     inRange(imgHSV3,p3low,p3upp,mask3);
-    inRange(imgHSV4,lower,upper,mask4);
+    inRange(imgHSV4,p4low,p4upp,mask4);
     inRange(imgHSV5,lower,upper,mask5);
 
     Mat kernel = getStructuringElement(MORPH_ELLIPSE, Size(1,1));
@@ -87,14 +90,14 @@ while (true)
     //imshow("imgs1",imgs1);
     //imshow("mask1",mask1);
 
-    imshow("imgs2",imgs2);
-    imshow("mask2",mask2);
+    //imshow("imgs2",imgs2);
+    //imshow("mask2",mask2);
 
     imshow("imgs3",imgs3);
     imshow("mask3",mask3);
 
-    //imshow("imgs4",imgs4);
-    //imshow("mask4",mask4);
+    imshow("imgs4",imgs4);
+    imshow("mask4",mask4);
 
     //imshow("imgs5",imgs5);
     //imshow("mask5",mask5);
@@ -273,8 +276,65 @@ while (true)
 
 //图四----------------------------------------------------------------------------
 
+    Mat dist4;
+    distanceTransform(mask4,dist4,DIST_L2, 5);
+    normalize(dist4,dist4,0,1.0,NORM_MINMAX);
+
+    Mat peaks8u4;
+    threshold(dist4,peaks8u4,0.3,255,THRESH_BINARY);
+    peaks8u4.convertTo(peaks8u4, CV_8U);
 
 
+    dilate(peaks8u4, peaks8u4, kernel2,Point(-1,-1),1);
+    imshow("peaks8u4",peaks8u4);
+
+    Mat markers4;
+    int n4 = connectedComponents(peaks8u4, markers4);
+
+    
+
+    Mat result4  = imgs4.clone();
+
+    int areaMin4 = 1, areaMax4 = 70;
+    int count4 = 0;
+    int n_seeds4 = n4-1;
+
+    for(int i = 0;i <= n_seeds4;i++)
+    {
+        Mat single = (markers4 == i);
+        vector<vector<Point>> cs;
+        findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+        
+        double area = contourArea(cs[0]);
+        if (area < areaMin4 || area > areaMax4) continue;
+
+        double perimeter = arcLength(cs[0],true);
+
+        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
+        if(circularity < 0.52) continue;
+
+
+        Point2f ctr;
+        float rad;
+
+        minEnclosingCircle(cs[0], ctr ,rad);
+
+
+        circle(result4, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
+
+        count4++;
+
+    }
+
+    char text4[32];
+    snprintf(text4, sizeof(text4), "Count: %d", count4);
+    putText(result4, text4, Point(20, 40),
+        FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2);
+
+
+    imshow("result4",result4);
+
+//图五----------------------------------------------------------------------------
     waitKey(1);
 }
 
