@@ -335,6 +335,67 @@ while (true)
     imshow("result4",result4);
 
 //图五----------------------------------------------------------------------------
+
+
+    Mat dist5;
+    distanceTransform(mask5,dist5,DIST_L2, 5);
+    normalize(dist5,dist5,0,1.0,NORM_MINMAX);
+
+    Mat peaks8u5;
+    threshold(dist5,peaks8u5,0.3,255,THRESH_BINARY);
+    peaks8u5.convertTo(peaks8u5, CV_8U);
+
+
+    dilate(peaks8u5, peaks8u5, kernel2,Point(-1,-1),1);
+    imshow("peaks8u5",peaks8u5);
+
+    Mat markers5;
+    int n5 = connectedComponents(peaks8u5, markers5);
+
+    
+
+    Mat result5  = imgs5.clone();
+
+    int areaMin5 = 1, areaMax5 = 70;
+    int count5 = 0;
+    int n_seeds5 = n5-1;
+
+    for(int i = 0;i <= n_seeds5 ;i++)
+    {
+        Mat single = (markers5 == i);
+        vector<vector<Point>> cs;
+        findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+        
+        double area = contourArea(cs[0]);
+        if (area < areaMin5 || area > areaMax5) continue;
+
+        double perimeter = arcLength(cs[0],true);
+
+        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
+        if(circularity < 0.52) continue;
+
+
+        Point2f ctr;
+        float rad;
+
+        minEnclosingCircle(cs[0], ctr ,rad);
+
+
+        circle(result5, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
+
+        count4++;
+
+    }
+
+    char text5[32];
+    snprintf(text5, sizeof(text5), "Count: %d", count5);
+    putText(result5, text5, Point(20, 40),
+        FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2);
+
+
+    imshow("result5",result5);
+
+
     waitKey(1);
 }
 
