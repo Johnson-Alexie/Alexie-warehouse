@@ -186,12 +186,10 @@ while (true)
         double area = contourArea(cs[0]);
         if (area < areaMin2 || area > areaMax2) continue;
 
+        double perimeter = arcLength(cs[0],true);
 
-
-
-
-
-
+        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);
+        if(circularity < 0.65) continue;
 
 
         Point2f ctr;
