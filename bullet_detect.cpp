@@ -96,7 +96,7 @@ while (true)
     //imshow("mask5",mask5);
 
 
-//----------------------------------------------------------------------------
+//图一----------------------------------------------------------------------------
     Mat dist1;
     distanceTransform(mask1,dist1,DIST_L2, 5);
     normalize(dist1,dist1,0,1.0,NORM_MINMAX);
@@ -135,9 +135,11 @@ while (true)
 
         minEnclosingCircle(cs[0], ctr ,rad);
 
-        rectangle(result, Rect(ctr.x - rad*1.8f , ctr.y - rad*1.8f , rad*3.6f , rad*3.6f),
-             Scalar(0, 255, 0),2);
+        //rectangle(result, Rect(ctr.x - rad*1.8f , ctr.y - rad*1.8f , rad*3.6f , rad*3.6f),
+            // Scalar(0, 255, 0),2);
 
+        
+        circle(result, ctr, rad*1.9f, Scalar(0, 255, 0), 2);
         count++;
 
     }
@@ -150,7 +152,7 @@ while (true)
 
     imshow("result",result);
 
-//----------------------------------------------------------------------------
+//图二----------------------------------------------------------------------------
 
     Mat dist2;
     distanceTransform(mask2,dist2,DIST_L2, 5);
@@ -184,13 +186,23 @@ while (true)
         double area = contourArea(cs[0]);
         if (area < areaMin2 || area > areaMax2) continue;
 
+
+
+
+
+
+
+
+
         Point2f ctr;
         float rad;
 
         minEnclosingCircle(cs[0], ctr ,rad);
 
-        rectangle(result2, Rect(ctr.x - rad*1.8f , ctr.y - rad*1.8f , rad*3.6f , rad*3.6f),
-             Scalar(0, 255, 0),2);
+        //rectangle(result2, Rect(ctr.x - rad*1.8f , ctr.y - rad*1.8f , rad*3.6f , rad*3.6f),
+            // Scalar(0, 255, 0),2);
+
+        circle(result2, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
 
         count2++;
 
