@@ -3,8 +3,7 @@ using namespace cv;
 using namespace std;
 
 
-int hmin = 0, smin = 20, vmin = 20;
-int hmax = 22, smax = 255, vmax = 255;
+
 
 int main()
 {
@@ -55,13 +54,17 @@ while (true)
     Scalar lower(hmin,smin,vmin);
     Scalar upper(hmax,smax,vmax);
 
+    Scalar p3low(29,60,40);
+    Scalar p3upp(180,255,255);
+
     inRange(imgHSV1,lower,upper,mask1);
     inRange(imgHSV2,lower,upper,mask2);
-    inRange(imgHSV3,lower,upper,mask3);
+    inRange(imgHSV3,p3low,p3upp,mask3);
     inRange(imgHSV4,lower,upper,mask4);
     inRange(imgHSV5,lower,upper,mask5);
 
     Mat kernel = getStructuringElement(MORPH_ELLIPSE, Size(1,1));
+    Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));
 
     erode(mask1,mask1,kernel,Point(-1,-1),5);
     morphologyEx(mask1, mask1, MORPH_OPEN, kernel,Point(-1,-1),2);
@@ -70,6 +73,7 @@ while (true)
     morphologyEx(mask2, mask2, MORPH_OPEN, kernel,Point(-1,-1),2);
     morphologyEx(mask2, mask2, MORPH_CLOSE, kernel);
 
+    erode(mask1,mask1,kernel2,Point(-1,-1),3);
     morphologyEx(mask3, mask3, MORPH_OPEN, kernel,Point(-1,-1),4);
     morphologyEx(mask3, mask3, MORPH_CLOSE, kernel);
 
@@ -106,7 +110,6 @@ while (true)
     peaks8u1.convertTo(peaks8u1, CV_8U);
 
 
-    Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));
     dilate(peaks8u1, peaks8u1, kernel2,Point(-1,-1),1);
     imshow("peaks8u1",peaks8u1);
 
@@ -194,13 +197,13 @@ while (true)
         minEnclosingCircle(cs[0], ctr ,rad);
 
 
-        circle(result2, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
+        circle(result2, ctr, rad*2.2f, Scalar(0, 255, 0), 2);
 
         count2++;
 
     }
 
-    char text2[32];
+    char text2[32];1;
     snprintf(text2, sizeof(text2), "Count: %d", count2);
     putText(result2, text2, Point(20, 40),
         FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2);
@@ -269,6 +272,9 @@ while (true)
     imshow("result3",result3);
 
 //图四----------------------------------------------------------------------------
+
+
+
     waitKey(1);
 }
 
