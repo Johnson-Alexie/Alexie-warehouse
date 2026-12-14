@@ -93,14 +93,14 @@ while (true)
     //imshow("imgs2",imgs2);
     //imshow("mask2",mask2);
 
-    imshow("imgs3",imgs3);
-    imshow("mask3",mask3);
+    //imshow("imgs3",imgs3);
+    //imshow("mask3",mask3);
 
     imshow("imgs4",imgs4);
     imshow("mask4",mask4);
 
-    //imshow("imgs5",imgs5);
-    //imshow("mask5",mask5);
+    imshow("imgs5",imgs5);
+    imshow("mask5",mask5);
 
 
 //图一----------------------------------------------------------------------------
@@ -342,7 +342,7 @@ while (true)
     normalize(dist5,dist5,0,1.0,NORM_MINMAX);
 
     Mat peaks8u5;
-    threshold(dist5,peaks8u5,0.3,255,THRESH_BINARY);
+    threshold(dist5,peaks8u5,0.35,255,THRESH_BINARY);
     peaks8u5.convertTo(peaks8u5, CV_8U);
 
 
@@ -356,7 +356,7 @@ while (true)
 
     Mat result5  = imgs5.clone();
 
-    int areaMin5 = 1, areaMax5 = 70;
+    int areaMin5 = 1, areaMax5 = 500;
     int count5 = 0;
     int n_seeds5 = n5-1;
 
@@ -372,7 +372,7 @@ while (true)
         double perimeter = arcLength(cs[0],true);
 
         double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
-        if(circularity < 0.52) continue;
+        if(circularity < 0.7) continue;
 
 
         Point2f ctr;
@@ -383,7 +383,7 @@ while (true)
 
         circle(result5, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
 
-        count4++;
+        count5++;
 
     }
 
