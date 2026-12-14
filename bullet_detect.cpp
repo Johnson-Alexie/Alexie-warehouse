@@ -80,14 +80,14 @@ while (true)
     morphologyEx(mask5, mask5, MORPH_CLOSE, kernel);
 
 
-    imshow("imgs1",imgs1);
-    imshow("mask1",mask1);
+    //imshow("imgs1",imgs1);
+    //imshow("mask1",mask1);
 
     imshow("imgs2",imgs2);
     imshow("mask2",mask2);
 
-    //imshow("imgs3",imgs3);
-    //imshow("mask3",mask3);
+    imshow("imgs3",imgs3);
+    imshow("mask3",mask3);
 
     //imshow("imgs4",imgs4);
     //imshow("mask4",mask4);
@@ -134,11 +134,7 @@ while (true)
         float rad;
 
         minEnclosingCircle(cs[0], ctr ,rad);
-
-        //rectangle(result, Rect(ctr.x - rad*1.8f , ctr.y - rad*1.8f , rad*3.6f , rad*3.6f),
-            // Scalar(0, 255, 0),2);
-
-        
+    
         circle(result, ctr, rad*1.9f, Scalar(0, 255, 0), 2);
         count++;
 
@@ -188,7 +184,7 @@ while (true)
 
         double perimeter = arcLength(cs[0],true);
 
-        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);
+        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
         if(circularity < 0.65) continue;
 
 
@@ -197,8 +193,6 @@ while (true)
 
         minEnclosingCircle(cs[0], ctr ,rad);
 
-        //rectangle(result2, Rect(ctr.x - rad*1.8f , ctr.y - rad*1.8f , rad*3.6f , rad*3.6f),
-            // Scalar(0, 255, 0),2);
 
         circle(result2, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
 
@@ -214,10 +208,67 @@ while (true)
 
     imshow("result2",result2);
 
-//----------------------------------------------------------------------------
+//图三----------------------------------------------------------------------------
+
+    Mat dist3;
+    distanceTransform(mask3,dist3,DIST_L2, 5);
+    normalize(dist3,dist3,0,1.0,NORM_MINMAX);
+
+    Mat peaks8u3;
+    threshold(dist3,peaks8u3,0.25,255,THRESH_BINARY);
+    peaks8u3.convertTo(peaks8u3, CV_8U);
 
 
+    dilate(peaks8u3, peaks8u3, kernel2,Point(-1,-1),1);
+    imshow("peaks8u3",peaks8u3);
 
+    Mat markers3;
+    int n3 = connectedComponents(peaks8u3, markers3);
+
+    
+
+    Mat result3  = imgs3.clone();
+
+    int areaMin3 = 1, areaMax3 = 100;
+    int count3 = 0;
+    int n_seeds3 = n3-1;
+
+    for(int i = 0;i <= n_seeds3;i++)
+    {
+        Mat single = (markers3 == i);
+        vector<vector<Point>> cs;
+        findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+        
+        double area = contourArea(cs[0]);
+        if (area < areaMin3 || area > areaMax3) continue;
+
+        double perimeter = arcLength(cs[0],true);
+
+        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
+        if(circularity < 0.65) continue;
+
+
+        Point2f ctr;
+        float rad;
+
+        minEnclosingCircle(cs[0], ctr ,rad);
+
+
+        circle(result3, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
+
+        count3++;
+
+    }
+
+    char text3[32];
+    snprintf(text3, sizeof(text3), "Count: %d", count3);
+    putText(result3, text3, Point(20, 40),
+        FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2);
+
+
+    imshow("result3",result3);
+
+//图四----------------------------------------------------------------------------
     waitKey(1);
 }
 
