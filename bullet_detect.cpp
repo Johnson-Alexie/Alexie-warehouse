@@ -106,35 +106,35 @@ while (true)
 
     Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));
     dilate(peaks8u, peaks8u, kernel2,Point(-1,-1),1);
-    //imshow("peaks8u",peaks8u);
+    imshow("peaks8u",peaks8u);
 
-    // Mat markers;
-    // int n = connectedComponents(peaks8u, markers);
-
-    // Mat bgMask;                                 //把背景像素值改成-1
-    // bitwise_not(mask1, bgMask);
-    // markers.setTo(-1, bgMask);
-
-    // Mat maskColor;
-    // cvtColor(mask1, maskColor, COLOR_GRAY2BGR);
-    // watershed(maskColor, markers);
+    Mat markers;
+    int n = connectedComponents(peaks8u, markers);
 
     vector<vector<Point>> contours;
-    findContours(peaks8u, contours, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
 
     Mat result  = imgs1.clone();
 
     int areaMin = 10, areaMax = 2500;
     int count = 0;
+    int n_seeds = n-1;
 
-    for(int i = 0;i < contours.size();i++)
+    for(int i = 0;i <= n_seeds;i++)
     {
-        double area = contourArea(contours[i]);
+        Mat single = (markers == i);
+        vector<vector<Point>> cs;
+        findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+        
+        double area = contourArea(cs[0]);
         if (area < areaMin || area > areaMax) continue;
 
-        Rect r = boundingRect(contours[i]);
+        Point2f ctr;
+        float rad;
 
-        rectangle(result, r, Scalar(0, 255, 0),2);
+        minEnclosingCircle(cs[0], ctr ,rad);
+
+        rectangle(result, Rect(ctr.x - rad*1.8f , ctr.y - rad*1.8f , rad*3.6f , rad*3.6f),
+             Scalar(0, 255, 0),2);
 
         count++;
 
