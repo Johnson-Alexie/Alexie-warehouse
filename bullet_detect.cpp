@@ -1,6 +1,6 @@
 #include <opencv2/opencv.hpp>
 using namespace cv;
-using namespace std;
+
 
 
 
@@ -43,7 +43,7 @@ int main()
     cvtColor(imgBlur5,imgHSV5,COLOR_BGR2HSV);
     
     
-    vector<Mat> ch;
+    std::vector<Mat> ch;
     split(imgHSV5,ch);
     Ptr<CLAHE> clahe = createCLAHE(3.5,Point(10,10));
     clahe->apply(ch[2],ch[2]);
@@ -143,7 +143,7 @@ while (true)
     for(int i = 0;i <= n_seeds1;i++)
     {
         Mat single = (markers1 == i);
-        vector<vector<Point>> cs;
+        std::vector<std::vector<Point>> cs;
         findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
         
         double area = contourArea(cs[0]);
@@ -202,7 +202,7 @@ while (true)
     for(int i = 0;i <= n_seeds2;i++)
     {
         Mat single = (markers2 == i);
-        vector<vector<Point>> cs;
+        std::vector<std::vector<Point>> cs;
         findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
         
         double area = contourArea(cs[0]);
@@ -267,7 +267,7 @@ while (true)
     for(int i = 0;i <= n_seeds3;i++)
     {
         Mat single = (markers3 == i);
-        vector<vector<Point>> cs;
+        std::vector<std::vector<Point>> cs;
         findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
         
         double area = contourArea(cs[0]);
@@ -338,7 +338,7 @@ while (true)
     for(int i = 0;i <= n_seeds4;i++)
     {
         Mat single = (markers4 == i);
-        vector<vector<Point>> cs;
+        std::vector<std::vector<Point>> cs;
         findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
         
         double area = contourArea(cs[0]);
@@ -409,7 +409,7 @@ while (true)
     for(int i = 0;i <= n_seeds5 ;i++)
     {
         Mat single = (markers5 == i);
-        vector<vector<Point>> cs;
+        std::vector<std::vector<Point>> cs;
         findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
         
         double area = contourArea(cs[0]);
