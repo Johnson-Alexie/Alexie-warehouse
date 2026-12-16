@@ -380,8 +380,18 @@ while (true)
 
         minEnclosingCircle(cs[0], ctr ,rad);
 
-
-        circle(result5, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
+        if(area < 50 && area > 10 )
+        {
+            circle(result5, ctr, rad*3.5f, Scalar(0, 255, 0), 2);
+        }
+        else if (area < 10)
+        {
+            circle(result5, ctr, rad*10.5f, Scalar(0, 255, 0), 2);
+        }
+        else if(area > 50)
+        {
+            circle(result5, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
+        }
 
         count5++;
 
