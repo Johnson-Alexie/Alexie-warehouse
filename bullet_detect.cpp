@@ -79,26 +79,9 @@ while (true)
     inRange(imgHSV4,p4low,p4upp,mask4);
     inRange(imgHSV5,p5low,p5upp,mask5);
 
-    Mat kernel = getStructuringElement(MORPH_ELLIPSE, Size(1,1));
     Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));
 
-    erode(mask1,mask1,kernel,Point(-1,-1),5);
-    morphologyEx(mask1, mask1, MORPH_OPEN, kernel,Point(-1,-1),2);
-    morphologyEx(mask1, mask1, MORPH_CLOSE, kernel);
-
-    morphologyEx(mask2, mask2, MORPH_OPEN, kernel,Point(-1,-1),2);
-    morphologyEx(mask2, mask2, MORPH_CLOSE, kernel);
-
-    erode(mask1,mask1,kernel2,Point(-1,-1),3);
-    morphologyEx(mask3, mask3, MORPH_OPEN, kernel,Point(-1,-1),4);
-    morphologyEx(mask3, mask3, MORPH_CLOSE, kernel);
-
-    morphologyEx(mask4, mask4, MORPH_OPEN, kernel,Point(-1,-1),4);
-    morphologyEx(mask4, mask4, MORPH_CLOSE, kernel);
-
     morphologyEx(mask5, mask5, MORPH_OPEN, kernel2,Point(-1,-1),2);
-    morphologyEx(mask5, mask5, MORPH_CLOSE, kernel);
-
 
     //imshow("imgs1",imgs1);
     //imshow("mask1",mask1);
