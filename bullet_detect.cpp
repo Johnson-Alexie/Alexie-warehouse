@@ -200,7 +200,7 @@ while (true)
         minEnclosingCircle(cs[0], ctr ,rad);
 
 
-        circle(result2, ctr, rad*2.2f, Scalar(0, 255, 0), 2);
+        circle(result2, ctr, rad*2.4f, Scalar(0, 255, 0), 2);
 
         count2++;
 
@@ -259,8 +259,15 @@ while (true)
 
         minEnclosingCircle(cs[0], ctr ,rad);
 
-
-        circle(result3, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
+        if(area > 30)
+        {
+            circle(result3, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
+        }
+        else
+        {
+            circle(result3, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
+        }
+        
 
         count3++;
 
@@ -319,9 +326,14 @@ while (true)
 
         minEnclosingCircle(cs[0], ctr ,rad);
 
-
-        circle(result4, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
-
+        if(area > 25)
+        {
+            circle(result4, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
+        }
+        else
+        {
+            circle(result4, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
+        }
         count4++;
 
     }
