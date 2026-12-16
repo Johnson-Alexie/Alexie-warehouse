@@ -41,6 +41,16 @@ int main()
     cvtColor(imgBlur3,imgHSV3,COLOR_BGR2HSV);
     cvtColor(imgBlur4,imgHSV4,COLOR_BGR2HSV);
     cvtColor(imgBlur5,imgHSV5,COLOR_BGR2HSV);
+    imshow("imgHSV5",imgHSV5);
+    
+    vector<Mat> ch;
+    split(imgHSV5,ch);
+    Ptr<CLAHE> clahe = createCLAHE(3.5,Point(10,10));
+    clahe->apply(ch[2],ch[2]);
+    merge(ch,imgHSV5);
+    imshow("imgHSV5_CLAHE",imgHSV5);
+
+
 
     namedWindow("Trackbars",WINDOW_AUTOSIZE);
     createTrackbar("Hue Min", "Trackbars", &hmin, 180);
@@ -83,7 +93,7 @@ while (true)
     morphologyEx(mask4, mask4, MORPH_OPEN, kernel,Point(-1,-1),4);
     morphologyEx(mask4, mask4, MORPH_CLOSE, kernel);
 
-    morphologyEx(mask5, mask5, MORPH_OPEN, kernel,Point(-1,-1),4);
+    morphologyEx(mask5, mask5, MORPH_OPEN, kernel2,Point(-1,-1),2);
     morphologyEx(mask5, mask5, MORPH_CLOSE, kernel);
 
 
@@ -99,8 +109,8 @@ while (true)
     //imshow("imgs4",imgs4);
     //imshow("mask4",mask4);
 
-    //imshow("imgs5",imgs5);
-    //imshow("mask5",mask5);
+    imshow("imgs5",imgs5);
+    imshow("mask5",mask5);
 
 
 //图一----------------------------------------------------------------------------
@@ -375,12 +385,12 @@ while (true)
     normalize(dist5,dist5,0,1.0,NORM_MINMAX);
 
     Mat peaks8u5;
-    threshold(dist5,peaks8u5,0.35,255,THRESH_BINARY);
+    threshold(dist5,peaks8u5,0.2,255,THRESH_BINARY);
     peaks8u5.convertTo(peaks8u5, CV_8U);
 
 
     dilate(peaks8u5, peaks8u5, kernel2,Point(-1,-1),1);
-    //imshow("peaks8u5",peaks8u5);
+    imshow("peaks8u5",peaks8u5);
 
     Mat markers5;
     int n5 = connectedComponents(peaks8u5, markers5);
@@ -405,7 +415,7 @@ while (true)
         double perimeter = arcLength(cs[0],true);
 
         double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
-        if(circularity < 0.7) continue;
+        if(circularity < 0.55) continue;
 
 
         Point2f ctr;
@@ -413,18 +423,20 @@ while (true)
 
         minEnclosingCircle(cs[0], ctr ,rad);
 
-        if(area <= 50 && area >= 10 )
-        {
-            circle(result5, ctr, rad*3.5f, Scalar(0, 255, 0), 2);
-        }
-        else if (area <= 10)
-        {
-            circle(result5, ctr, rad*9.5f, Scalar(0, 255, 0), 2);
-        }
-        else if(area >= 50)
-        {
-            circle(result5, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
-        }
+        // if(area <= 50 && area >= 10 )
+        // {
+        //     circle(result5, ctr, rad*3.5f, Scalar(0, 255, 0), 2);
+        // }
+        // else if (area <= 10)
+        // {
+        //     circle(result5, ctr, rad*9.5f, Scalar(0, 255, 0), 2);
+        // }
+        // else if(area >= 50)
+        // {
+        //     circle(result5, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
+        // }
+
+        circle(result5, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
 
         char id[8];
         snprintf(id, sizeof(id), "%d", count5 + 1);
