@@ -96,11 +96,11 @@ while (true)
     //imshow("imgs3",imgs3);
     //imshow("mask3",mask3);
 
-    imshow("imgs4",imgs4);
-    imshow("mask4",mask4);
+    //imshow("imgs4",imgs4);
+    //imshow("mask4",mask4);
 
-    imshow("imgs5",imgs5);
-    imshow("mask5",mask5);
+    //imshow("imgs5",imgs5);
+    //imshow("mask5",mask5);
 
 
 //图一----------------------------------------------------------------------------
@@ -114,20 +114,20 @@ while (true)
 
 
     dilate(peaks8u1, peaks8u1, kernel2,Point(-1,-1),1);
-    imshow("peaks8u1",peaks8u1);
+    //imshow("peaks8u1",peaks8u1);
 
     Mat markers1;
     int n = connectedComponents(peaks8u1, markers1);
 
 
 
-    Mat result  = imgs1.clone();
+    Mat result1  = imgs1.clone();
 
     int areaMin1 = 10, areaMax1 = 1000;
-    int count = 0;
-    int n_seeds = n-1;
+    int count1 = 0;
+    int n_seeds1 = n-1;
 
-    for(int i = 0;i <= n_seeds;i++)
+    for(int i = 0;i <= n_seeds1;i++)
     {
         Mat single = (markers1 == i);
         vector<vector<Point>> cs;
@@ -141,18 +141,25 @@ while (true)
 
         minEnclosingCircle(cs[0], ctr ,rad);
     
-        circle(result, ctr, rad*1.9f, Scalar(0, 255, 0), 2);
-        count++;
+        circle(result1, ctr, rad*1.9f, Scalar(0, 255, 0), 2);
+
+        char id[8];
+        snprintf(id, sizeof(id), "%d", count1 + 1);
+        putText(result1, id, ctr,
+        FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 0, 255), 2);
+
+
+        count1++;
 
     }
 
     char text[32];
-    snprintf(text, sizeof(text), "Count: %d", count);
-    putText(result, text, Point(20, 40),
+    snprintf(text, sizeof(text), "Count: %d", count1);
+    putText(result1, text, Point(20, 40),
         FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2);
 
 
-    imshow("result",result);
+    imshow("result1",result1);
 
 //图二----------------------------------------------------------------------------
 
@@ -166,7 +173,7 @@ while (true)
 
 
     dilate(peaks8u2, peaks8u2, kernel2,Point(-1,-1),1);
-    imshow("peaks8u2",peaks8u2);
+    //imshow("peaks8u2",peaks8u2);
 
     Mat markers2;
     int n2 = connectedComponents(peaks8u2, markers2);
@@ -202,6 +209,11 @@ while (true)
 
         circle(result2, ctr, rad*2.4f, Scalar(0, 255, 0), 2);
 
+        char id[8];
+        snprintf(id, sizeof(id), "%d", count2 + 1);
+        putText(result2, id, ctr,
+        FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 0, 255), 2);
+
         count2++;
 
     }
@@ -226,7 +238,7 @@ while (true)
 
 
     dilate(peaks8u3, peaks8u3, kernel2,Point(-1,-1),1);
-    imshow("peaks8u3",peaks8u3);
+    //imshow("peaks8u3",peaks8u3);
 
     Mat markers3;
     int n3 = connectedComponents(peaks8u3, markers3);
@@ -268,6 +280,10 @@ while (true)
             circle(result3, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
         }
         
+        char id[8];
+        snprintf(id, sizeof(id), "%d", count3 + 1);
+        putText(result3, id, ctr,
+        FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 0, 255), 2);
 
         count3++;
 
@@ -293,7 +309,7 @@ while (true)
 
 
     dilate(peaks8u4, peaks8u4, kernel2,Point(-1,-1),1);
-    imshow("peaks8u4",peaks8u4);
+    //imshow("peaks8u4",peaks8u4);
 
     Mat markers4;
     int n4 = connectedComponents(peaks8u4, markers4);
@@ -334,8 +350,13 @@ while (true)
         {
             circle(result4, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
         }
-        count4++;
 
+        char id[8];
+        snprintf(id, sizeof(id), "%d", count4 + 1);
+        putText(result4, id, ctr,
+        FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 0, 255), 2);
+
+        count4++;
     }
 
     char text4[32];
@@ -359,7 +380,7 @@ while (true)
 
 
     dilate(peaks8u5, peaks8u5, kernel2,Point(-1,-1),1);
-    imshow("peaks8u5",peaks8u5);
+    //imshow("peaks8u5",peaks8u5);
 
     Mat markers5;
     int n5 = connectedComponents(peaks8u5, markers5);
@@ -404,6 +425,11 @@ while (true)
         {
             circle(result5, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
         }
+
+        char id[8];
+        snprintf(id, sizeof(id), "%d", count5 + 1);
+        putText(result5, id, ctr,
+        FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 0, 255), 2);
 
         count5++;
 
