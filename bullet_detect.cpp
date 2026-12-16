@@ -41,14 +41,14 @@ int main()
     cvtColor(imgBlur3,imgHSV3,COLOR_BGR2HSV);
     cvtColor(imgBlur4,imgHSV4,COLOR_BGR2HSV);
     cvtColor(imgBlur5,imgHSV5,COLOR_BGR2HSV);
-    imshow("imgHSV5",imgHSV5);
+    
     
     vector<Mat> ch;
     split(imgHSV5,ch);
     Ptr<CLAHE> clahe = createCLAHE(3.5,Point(10,10));
     clahe->apply(ch[2],ch[2]);
     merge(ch,imgHSV5);
-    imshow("imgHSV5_CLAHE",imgHSV5);
+    
 
 
 
@@ -70,11 +70,14 @@ while (true)
     Scalar p4low(29,40,45);
     Scalar p4upp(160,254,200);
 
+    Scalar p5low(19,49,47);
+    Scalar p5upp(180,116,255);
+
     inRange(imgHSV1,lower,upper,mask1);
     inRange(imgHSV2,lower,upper,mask2);
     inRange(imgHSV3,p3low,p3upp,mask3);
     inRange(imgHSV4,p4low,p4upp,mask4);
-    inRange(imgHSV5,lower,upper,mask5);
+    inRange(imgHSV5,p5low,p5upp,mask5);
 
     Mat kernel = getStructuringElement(MORPH_ELLIPSE, Size(1,1));
     Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));
@@ -109,8 +112,8 @@ while (true)
     //imshow("imgs4",imgs4);
     //imshow("mask4",mask4);
 
-    imshow("imgs5",imgs5);
-    imshow("mask5",mask5);
+    //imshow("imgs5",imgs5);
+    //imshow("mask5",mask5);
 
 
 //图一----------------------------------------------------------------------------
@@ -390,7 +393,7 @@ while (true)
 
 
     dilate(peaks8u5, peaks8u5, kernel2,Point(-1,-1),1);
-    imshow("peaks8u5",peaks8u5);
+    //imshow("peaks8u5",peaks8u5);
 
     Mat markers5;
     int n5 = connectedComponents(peaks8u5, markers5);
@@ -415,7 +418,7 @@ while (true)
         double perimeter = arcLength(cs[0],true);
 
         double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
-        if(circularity < 0.55) continue;
+        if(circularity < 0.77) continue;
 
 
         Point2f ctr;
@@ -423,20 +426,19 @@ while (true)
 
         minEnclosingCircle(cs[0], ctr ,rad);
 
-        // if(area <= 50 && area >= 10 )
-        // {
-        //     circle(result5, ctr, rad*3.5f, Scalar(0, 255, 0), 2);
-        // }
-        // else if (area <= 10)
-        // {
-        //     circle(result5, ctr, rad*9.5f, Scalar(0, 255, 0), 2);
-        // }
-        // else if(area >= 50)
-        // {
-        //     circle(result5, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
-        // }
+        if(area <= 50 && area >= 10 )
+        {
+            circle(result5, ctr, rad*2.5f, Scalar(0, 255, 0), 2);
+        }
+        else if (area <= 10)
+        {
+            circle(result5, ctr, rad*8.5f, Scalar(0, 255, 0), 2);
+        }
+        else if(area >= 50)
+        {
+            circle(result5, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
+        }
 
-        circle(result5, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
 
         char id[8];
         snprintf(id, sizeof(id), "%d", count5 + 1);
