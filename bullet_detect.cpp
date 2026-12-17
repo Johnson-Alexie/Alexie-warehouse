@@ -7,61 +7,50 @@ using namespace cv;
 
 int main()
 {
-    Mat img1 = imread("picture/1.jpg");
+    Mat img1 = imread("picture/1.jpg");                                         //读取图片
     Mat img2 = imread("picture/2.jpg");
     Mat img3 = imread("picture/3.jpg");
     Mat img4 = imread("picture/4.jpg");
     Mat img5 = imread("picture/5.jpg");
 
-    Mat imgHSV1 , imgHSV2, imgHSV3, imgHSV4, imgHSV5;
+    Mat imgHSV1 , imgHSV2, imgHSV3, imgHSV4, imgHSV5;                           //图片声明
     Mat imgs1 , imgs2, imgs3, imgs4 ,imgs5;
     Mat mask1 , mask2, mask3, mask4, mask5;
     Mat imgBlur1, imgBlur2, imgBlur3, imgBlur4, imgBlur5;
 
 
 
-    int hmin = 19, smin = 49, vmin = 40;
+    int hmin = 19, smin = 49, vmin = 40;                                        //设定初始阈值
     int hmax = 180, smax = 255, vmax = 255;
 
-    resize(img1,imgs1,Size(0,0),0.125,0.125);
+    resize(img1,imgs1,Size(0,0),0.125,0.125);                                   //调整大小
     resize(img2,imgs2,Size(0,0),0.125,0.125);
     resize(img3,imgs3,Size(0,0),0.125,0.125);
     resize(img4,imgs4,Size(0,0),0.125,0.125);
     resize(img5,imgs5,Size(0,0),0.125,0.125);
 
-    GaussianBlur(imgs1,imgBlur1,Size(5,5),3,0);
+    GaussianBlur(imgs1,imgBlur1,Size(5,5),3,0);                                 //高斯模糊
     GaussianBlur(imgs2,imgBlur2,Size(5,5),3,0);
     GaussianBlur(imgs3,imgBlur3,Size(5,5),3,0);
     GaussianBlur(imgs4,imgBlur4,Size(5,5),3,0);
     GaussianBlur(imgs5,imgBlur5,Size(5,5),3,0);
     
 
-    cvtColor(imgBlur1,imgHSV1,COLOR_BGR2HSV);
+    cvtColor(imgBlur1,imgHSV1,COLOR_BGR2HSV);                                   //转为 HSV 格式
     cvtColor(imgBlur2,imgHSV2,COLOR_BGR2HSV);
     cvtColor(imgBlur3,imgHSV3,COLOR_BGR2HSV);
     cvtColor(imgBlur4,imgHSV4,COLOR_BGR2HSV);
     cvtColor(imgBlur5,imgHSV5,COLOR_BGR2HSV);
     
     
-    std::vector<Mat> ch;
+    std::vector<Mat> ch;                                                        // CLAHE 处理，提高暗部细节
     split(imgHSV5,ch);
     Ptr<CLAHE> clahe = createCLAHE(3.5,Point(10,10));
     clahe->apply(ch[2],ch[2]);
     merge(ch,imgHSV5);
     
 
-
-
-    namedWindow("Trackbars",WINDOW_AUTOSIZE);
-    createTrackbar("Hue Min", "Trackbars", &hmin, 180);
-    createTrackbar("Hue Max", "Trackbars", &hmax, 180);
-    createTrackbar("Sat Min", "Trackbars", &smin, 255);
-    createTrackbar("Sat Max", "Trackbars", &smax, 255);
-    createTrackbar("Val Min", "Trackbars", &vmin, 255);
-    createTrackbar("Val Max", "Trackbars", &vmax, 255);
-while (true)
-{
-    Scalar lower(hmin,smin,vmin);
+    Scalar lower(hmin,smin,vmin);                                               //设定阈值
     Scalar upper(hmax,smax,vmax);
 
     Scalar p3low(29,60,40);
@@ -73,74 +62,60 @@ while (true)
     Scalar p5low(19,49,47);
     Scalar p5upp(180,116,255);
 
-    inRange(imgHSV1,lower,upper,mask1);
+    inRange(imgHSV1,lower,upper,mask1);                                         //提取绿弹丸掩膜图
     inRange(imgHSV2,lower,upper,mask2);
     inRange(imgHSV3,p3low,p3upp,mask3);
     inRange(imgHSV4,p4low,p4upp,mask4);
     inRange(imgHSV5,p5low,p5upp,mask5);
 
-    Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));
+    Mat kernel2 = getStructuringElement(MORPH_ELLIPSE, Size(3,3));              //创建开闭运算结构元素
 
-    morphologyEx(mask5, mask5, MORPH_OPEN, kernel2,Point(-1,-1),2);
+    morphologyEx(mask5, mask5, MORPH_OPEN, kernel2,Point(-1,-1),2);             //开运算，去除小噪点
 
-    //imshow("imgs1",imgs1);
-    //imshow("mask1",mask1);
-
-    //imshow("imgs2",imgs2);
-    //imshow("mask2",mask2);
-
-    //imshow("imgs3",imgs3);
-    //imshow("mask3",mask3);
-
-    //imshow("imgs4",imgs4);
-    //imshow("mask4",mask4);
-
-    //imshow("imgs5",imgs5);
-    //imshow("mask5",mask5);
-
-
+while (true)
+{
 //图一----------------------------------------------------------------------------
     Mat dist1;
-    distanceTransform(mask1,dist1,DIST_L2, 5);
+    distanceTransform(mask1,dist1,DIST_L2, 5);                                  //距离变换
     normalize(dist1,dist1,0,1.0,NORM_MINMAX);
 
     Mat peaks8u1;
-    threshold(dist1,peaks8u1,0.6,255,THRESH_BINARY);
+    threshold(dist1,peaks8u1,0.6,255,THRESH_BINARY);                            //提取峰值图
     peaks8u1.convertTo(peaks8u1, CV_8U);
 
 
-    dilate(peaks8u1, peaks8u1, kernel2,Point(-1,-1),1);
+    dilate(peaks8u1, peaks8u1, kernel2,Point(-1,-1),1);                         //腐蚀
     //imshow("peaks8u1",peaks8u1);
 
     Mat markers1;
-    int n = connectedComponents(peaks8u1, markers1);
+    int n = connectedComponents(peaks8u1, markers1);                            //转换标签图
 
 
 
-    Mat result1  = imgs1.clone();
+    Mat result1  = imgs1.clone();                                               //复制目标图
 
-    int areaMin1 = 10, areaMax1 = 1000;
+    int areaMin1 = 10, areaMax1 = 1000;                                         //设定参数
     int count1 = 0;
     int n_seeds1 = n-1;
 
     for(int i = 0;i <= n_seeds1;i++)
     {
-        Mat single = (markers1 == i);
+        Mat single = (markers1 == i);                                           //创建新图形，把标签图中等于 i 的图形复制到新图形中，并赋值255
         std::vector<std::vector<Point>> cs;
-        findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);
+        findContours(single, cs, RETR_EXTERNAL, CHAIN_APPROX_SIMPLE);           //在新图中找轮廓
         
-        double area = contourArea(cs[0]);
-        if (area < areaMin1 || area > areaMax1) continue;
+        double area = contourArea(cs[0]);                                       //计算轮廓内面积
+        if (area < areaMin1 || area > areaMax1) continue;                       //过滤过大杂物和过小噪点
 
         Point2f ctr;
         float rad;
 
-        minEnclosingCircle(cs[0], ctr ,rad);
+        minEnclosingCircle(cs[0], ctr ,rad);                                    //求能包括轮廓最小圆的圆心和半径
     
-        circle(result1, ctr, rad*1.9f, Scalar(0, 255, 0), 2);
+        circle(result1, ctr, rad*1.9f, Scalar(0, 255, 0), 2);                   //依据圆心半径数据画圆框
 
         char id[8];
-        snprintf(id, sizeof(id), "%d", count1 + 1);
+        snprintf(id, sizeof(id), "%d", count1 + 1);                             //在轮廓旁计数
         putText(result1, id, ctr,
         FONT_HERSHEY_SIMPLEX, 0.5, Scalar(0, 0, 255), 2);
 
@@ -149,13 +124,13 @@ while (true)
 
     }
 
-    char text[32];
+    char text[32];                                                              //在结果图左上角显示识别到的弹丸总数
     snprintf(text, sizeof(text), "Count: %d", count1);
     putText(result1, text, Point(20, 40),
         FONT_HERSHEY_SIMPLEX, 0.6, Scalar(0, 0, 255), 2);
 
 
-    imshow("result1",result1);
+    imshow("result1",result1);                                                  //展示结果
 
 //图二----------------------------------------------------------------------------
 
@@ -169,7 +144,6 @@ while (true)
 
 
     dilate(peaks8u2, peaks8u2, kernel2,Point(-1,-1),1);
-    //imshow("peaks8u2",peaks8u2);
 
     Mat markers2;
     int n2 = connectedComponents(peaks8u2, markers2);
@@ -191,10 +165,10 @@ while (true)
         double area = contourArea(cs[0]);
         if (area < areaMin2 || area > areaMax2) continue;
 
-        double perimeter = arcLength(cs[0],true);
+        double perimeter = arcLength(cs[0],true);                               //计算周长，用于圆度检测
 
-        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
-        if(circularity < 0.65) continue;
+        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);
+        if(circularity < 0.65) continue;                                        //圆度检测
 
 
         Point2f ctr;
@@ -258,7 +232,7 @@ while (true)
 
         double perimeter = arcLength(cs[0],true);
 
-        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
+        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);
         if(circularity < 0.65) continue;
 
 
@@ -267,7 +241,7 @@ while (true)
 
         minEnclosingCircle(cs[0], ctr ,rad);
 
-        if(area > 30)
+        if(area > 30)                                                           //根据轮廓面积调节圆框大小
         {
             circle(result3, ctr, rad*1.5f, Scalar(0, 255, 0), 2);
         }
@@ -305,7 +279,6 @@ while (true)
 
 
     dilate(peaks8u4, peaks8u4, kernel2,Point(-1,-1),1);
-    //imshow("peaks8u4",peaks8u4);
 
     Mat markers4;
     int n4 = connectedComponents(peaks8u4, markers4);
@@ -329,7 +302,7 @@ while (true)
 
         double perimeter = arcLength(cs[0],true);
 
-        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);  //圆度检测
+        double circularity = 4.0 * CV_PI * area / (perimeter * perimeter);
         if(circularity < 0.52) continue;
 
 
@@ -376,7 +349,7 @@ while (true)
 
 
     dilate(peaks8u5, peaks8u5, kernel2,Point(-1,-1),1);
-    //imshow("peaks8u5",peaks8u5);
+
 
     Mat markers5;
     int n5 = connectedComponents(peaks8u5, markers5);
@@ -442,6 +415,7 @@ while (true)
 
 
     waitKey(1);
+
 }
 
 }
